@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>Whole House Fan</title>
+
+    <style>
+        :root {
+            color-scheme: dark;
+            font-family:
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #10141a;
+            color: #f4f7fb;
+        }
+
+        .page {
+            width: min(950px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 28px 0 48px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.7rem, 4vw, 2.6rem);
+        }
+
+        .connection {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #aab5c4;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #7b8795;
+        }
+
+        .dot.connected {
+            background: #42c978;
+            box-shadow: 0 0 12px rgba(66, 201, 120, 0.65);
+        }
+
+        .dot.error {
+            background: #ef5d62;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+        }
+
+        .card {
+            background: #1a2029;
+            border: 1px solid #29313d;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+        }
+
+        .label {
+            color: #9ba8b8;
+            font-size: 0.82rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .value {
+            margin-top: 8px;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .value.small {
+            font-size: 1.25rem;
+        }
+
+        .controls {
+            margin-top: 22px;
+        }
+
+        .controls h2 {
+            margin-top: 0;
+        }
+
+        .duration-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        select {
+            flex: 1;
+            min-height: 48px;
+            padding: 0 14px;
+            border: 1px solid #394454;
+            border-radius: 10px;
+            background: #11161d;
+            color: #f4f7fb;
+            font-size: 1rem;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+        }
+
+        button {
+            min-height: 58px;
+            border: 0;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition:
+                transform 0.1s ease,
+                opacity 0.1s ease;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            cursor: wait;
+            opacity: 0.55;
+        }
+
+        .low {
+            background: #4a9fe6;
+            color: white;
+        }
+
+        .high {
+            background: #ed8b3a;
+            color: white;
+        }
+
+        .smart {
+            background: #8a69d4;
+            color: white;
+        }
+
+        .off {
+            background: #d64c52;
+            color: white;
+        }
+
+        .status-message {
+            min-height: 24px;
+            margin-top: 16px;
+            color: #aab5c4;
+        }
+
+        .status-message.error {
+            color: #ff8589;
+        }
+
+        .details {
+            margin-top: 22px;
+            color: #9ba8b8;
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+
+        .details strong {
+            color: #dbe4ef;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .page {
+                width: min(100% - 20px, 950px);
+                padding-top: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="page">
+        <header>
+            <h1>Whole House Fan</h1>
+
+            <div class="connection">
+                <span id="connection-dot" class="dot"></span>
+                <span id="connection-text">Connecting…</span>
+            </div>
+        </header>
+
+        <section class="grid">
+            <div class="card">
+                <div class="label">Mode</div>
+                <div id="mode" class="value small">—</div>
+            </div>
+
+            <div class="card">
+                <div class="label">Fan Speed</div>
+                <div id="speed" class="value small">—</div>
+            </div>
+
+            <div class="card">
+                <div class="label">Attic Temperature</div>
+                <div id="temperature" class="value">—</div>
+            </div>
+
+            <div class="card">
+                <div class="label">Attic Humidity</div>
+                <div id="humidity" class="value">—</div>
+            </div>
+
+            <div class="card">
+                <div class="label">Time Remaining</div>
+                <div id="remaining" class="value small">—</div>
+            </div>
+
+            <div class="card">
+                <div class="label">Sensor</div>
+                <div id="sensor" class="value small">—</div>
+            </div>
+        </section>
+
+        <section class="card controls">
+            <h2>Fan Controls</h2>
+
+            <div class="duration-row">
+                <label for="duration">Run time</label>
+
+                <select id="duration">
+                    <option value="15">15 minutes</option>
+                    <option value="30">30 minutes</option>
+                    <option value="60">1 hour</option>
+                    <option value="120">2 hours</option>
+                    <option value="240">4 hours</option>
+                    <option value="480" selected>8 hours</option>
+                </select>
+            </div>
+
+            <div class="buttons">
+                <button
+                    class="low"
+                    data-action="low"
+                >
+                    Low
+                </button>
+
+                <button
+                    class="high"
+                    data-action="high"
+                >
+                    High
+                </button>
+
+                <button
+                    class="smart"
+                    data-action="smart"
+                >
+                    Smart Mode
+                </button>
+
+                <button
+                    class="off"
+                    data-action="off"
+                >
+                    Off
+                </button>
+            </div>
+
+            <div
+                id="status-message"
+                class="status-message"
+            ></div>
+        </section>
+
+        <section class="card details">
+            <div>
+                <strong>Fan:</strong>
+                <span id="fan-name">—</span>
+            </div>
+
+            <div>
+                <strong>Firmware:</strong>
+                <span id="firmware">—</span>
+            </div>
+
+            <div>
+                <strong>Protocol:</strong>
+                <span id="protocol">—</span>
+            </div>
+
+            <div>
+                <strong>Last update:</strong>
+                <span id="last-update">—</span>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const connectionDot =
+            document.getElementById("connection-dot");
+
+        const connectionText =
+            document.getElementById("connection-text");
+
+        const message =
+            document.getElementById("status-message");
+
+        const buttons =
+            Array.from(document.querySelectorAll("button"));
+
+        function formatRemaining(data) {
+            const remaining = data.remaining_time || {};
+
+            const hours =
+                Number(remaining.RemainHour || 0);
+
+            const minutes =
+                Number(remaining.RemainMinute || 0);
+
+            const seconds =
+                Number(remaining.RemainSecond || 0);
+
+            if (hours === 0 && minutes === 0 && seconds === 0) {
+                return "None";
+            }
+
+            if (hours > 0) {
+                return `${hours}h ${minutes}m`;
+            }
+
+            return `${minutes}m ${seconds}s`;
+        }
+
+        function setConnected(connected, text) {
+            connectionDot.classList.remove(
+                "connected",
+                "error"
+            );
+
+            if (connected) {
+                connectionDot.classList.add("connected");
+            } else {
+                connectionDot.classList.add("error");
+            }
+
+            connectionText.textContent = text;
+        }
+
+        async function refreshStatus() {
+            try {
+                const response =
+                    await fetch("/api/status", {
+                        cache: "no-store"
+                    });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(
+                        result.error || "Unable to read fan"
+                    );
+                }
+
+                const data = result.data;
+                const state = data.state || {};
+                const info = data.info || {};
+                const version = data.version || {};
+
+                document.getElementById("mode").textContent =
+                    state.mode || "Unknown";
+
+                document.getElementById("speed").textContent =
+                    state.range || "Unknown";
+
+                document.getElementById("temperature").textContent =
+                    state.temp_fahrenheit == null
+                        ? "—"
+                        : `${state.temp_fahrenheit.toFixed(1)}°F`;
+
+                document.getElementById("humidity").textContent =
+                    state.humidity_percent == null
+                        ? "—"
+                        : `${state.humidity_percent.toFixed(0)}%`;
+
+                document.getElementById("remaining").textContent =
+                    formatRemaining(data);
+
+                document.getElementById("sensor").textContent =
+                    state.sensor_state || "Unknown";
+
+                document.getElementById("fan-name").textContent =
+                    info.name || "QuietCool";
+
+                document.getElementById("firmware").textContent =
+                    version.firmware || "Unknown";
+
+                document.getElementById("protocol").textContent =
+                    info.protocol || "Unknown";
+
+                document.getElementById("last-update").textContent =
+                    new Date().toLocaleTimeString();
+
+                setConnected(true, "Connected");
+
+            } catch (error) {
+                setConnected(false, "Disconnected");
+                message.textContent = error.message;
+                message.classList.add("error");
+            }
+        }
+
+        async function sendControl(action) {
+            const duration =
+                Number(document.getElementById("duration").value);
+
+            buttons.forEach(button => {
+                button.disabled = true;
+            });
+
+            message.classList.remove("error");
+            message.textContent = "Sending command…";
+
+            try {
+                const response =
+                    await fetch("/api/control", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            action: action,
+                            duration_minutes: duration
+                        })
+                    });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(
+                        result.error || "Command failed"
+                    );
+                }
+
+                message.textContent = result.message;
+
+                await new Promise(resolve => {
+                    setTimeout(resolve, 1000);
+                });
+
+                await refreshStatus();
+
+            } catch (error) {
+                message.textContent = error.message;
+                message.classList.add("error");
+
+            } finally {
+                buttons.forEach(button => {
+                    button.disabled = false;
+                });
+            }
+        }
+
+        buttons.forEach(button => {
+            button.addEventListener("click", () => {
+                sendControl(button.dataset.action);
+            });
+        });
+
+        refreshStatus();
+
+        setInterval(refreshStatus, 30000);
+    </script>
+</body>
+</html>

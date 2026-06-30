@@ -1,0 +1,23 @@
+# Python virtual environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Logs and local databases
+*.log
+*.db
+
+# Editor and OS files
+.DS_Store
+.vscode/
+.idea/
+
+# Local secrets and credentials
+.env
+*.key
+*.pem
+.quietcool_phone_id
+.quietcool_address
